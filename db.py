@@ -1,9 +1,16 @@
 import os
+import re
 
 import mysql.connector
+import pandas as pd
 from dotenv import load_dotenv
 
 load_dotenv()
+
+BLOCKED_WORDS = [
+    "insert", "update", "delete", "drop", "alter",
+    "create", "truncate", "grant", "revoke", "rename", "outfile",
+]
 
 
 def get_connection():
@@ -32,5 +39,39 @@ def get_schema():
     return "\n".join(lines)
 
 
+def is_safe_select(sql):
+    cleaned = sql.strip().rstrip(";").strip()
+    lowered = cleaned.lower()
+    if not (lowered.startswith("select") or lowered.startswith("with")):
+        return False, "Only SELECT queries are allowed."
+    if ";" in cleaned:
+        return False, "Only one statement is allowed."
+    for word in BLOCKED_WORDS:
+        if re.search(rf"\b{word}\b", lowered):
+            return False, f"Blocked keyword found: {word}"
+    return True, ""
+
+
+def run_query(sql):
+    ok, reason = is_safe_select(sql)
+    if not ok:
+        raise ValueError(reason)
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(sql)
+    rows = cursor.fetchall()
+    columns = cursor.column_names
+    cursor.close()
+    conn.close()
+    return pd.DataFrame(rows[:200], columns=columns)
+
+
 if __name__ == "__main__":
-    print(get_schema())
+    tests = [
+        "SELECT winner FROM matches LIMIT 3",
+        "DROP TABLE matches",
+        "SELECT 1; DELETE FROM matches",
+    ]
+    for t in tests:
+        print(t, "->", is_safe_select(t))
