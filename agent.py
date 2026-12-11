@@ -4,17 +4,22 @@ from dotenv import load_dotenv
 from google import genai
 
 from db import get_schema, run_query
+from charts import make_chart
 
 load_dotenv()
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+SCHEMA = get_schema()
 
 
-def question_to_sql(question):
-    schema = get_schema()
+def clean_sql(text):
+    return text.replace("```sql", "").replace("```", "").strip()
+
+
+def question_to_sql(question, failed_sql=None, error=None):
     prompt = f"""You are an expert MySQL analyst.
 Here is the database schema:
-{schema}
+{SCHEMA}
 
 Rules:
 - Write ONE MySQL SELECT query that answers the question.
@@ -25,25 +30,46 @@ Rules:
 
 Question: {question}"""
 
+    if failed_sql:
+        prompt += f"""
+
+Your previous query failed.
+Previous query: {failed_sql}
+Error: {error}
+Write a corrected query."""
+
     response = client.models.generate_content(
         model=os.getenv("GEMINI_MODEL"),
         contents=prompt,
     )
-    return response.text.replace("```sql", "").replace("```", "").strip()
+    return clean_sql(response.text)
 
 
-def ask(question):
+def ask(question, max_tries=3):
     print("\nQuestion:", question)
-    sql = question_to_sql(question)
-    print("SQL:", sql)
-    try:
-        result = run_query(sql)
-        print(result.to_string(index=False))
-    except Exception as error:
-        print("Could not run this query:", error)
+    failed_sql, error = None, None
+    for attempt in range(1, max_tries + 1):
+        sql = question_to_sql(question, failed_sql, error)
+        print(f"SQL (attempt {attempt}):", sql)
+        try:
+            result = run_query(sql)
+            print(result.to_string(index=False))
+            return sql, result
+        except Exception as e:
+            failed_sql, error = sql, str(e)
+            print("Failed:", error)
+    print(f"Could not answer after {max_tries} tries.")
+    return None, None
 
 
 if __name__ == "__main__":
-    ask("Which team has won the most matches?")
-    ask("Who has scored the most runs in total?")
-    ask("Which venue has hosted the most matches?")
+    questions = [
+        "Which are the top 5 teams by number of matches won?",
+        "Who are the top 10 run scorers of all time?",
+        "How many matches were played in each season?",
+    ]
+    for i, q in enumerate(questions, start=1):
+        sql, result = ask(q)
+        path = make_chart(result, q, f"chart_{i}.png")
+        if path:
+            print("Chart saved:", path)
