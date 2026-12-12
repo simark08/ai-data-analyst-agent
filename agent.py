@@ -1,4 +1,5 @@
 import os
+from guardrails import check_question, mask_dataframe
 
 from dotenv import load_dotenv
 from google import genai
@@ -63,6 +64,28 @@ def ask(question, max_tries=3):
     print(f"Could not answer after {max_tries} tries.")
     return None, None
 
+def ask_safe(question):
+    check = check_question(question)
+    response = {
+        "status": "ok",
+        "reason": check["reason"],
+        "question": check["clean_question"],
+        "pii_found": check["pii_found"],
+        "sql": None,
+        "result": None,
+    }
+    if not check["allowed"]:
+        response["status"] = "blocked"
+        return response
+
+    sql, result = ask(check["clean_question"])
+    if result is None:
+        response["status"] = "failed"
+        return response
+
+    response["sql"] = sql
+    response["result"] = mask_dataframe(result)
+    return response
 
 if __name__ == "__main__":
     questions = [
