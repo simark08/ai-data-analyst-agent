@@ -3,13 +3,13 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
-from db import get_schema, run_query
+from db import get_schema_with_values, run_query
 from charts import make_chart
 
 load_dotenv()
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-SCHEMA = get_schema()
+SCHEMA = get_schema_with_values()
 
 
 def clean_sql(text):
@@ -24,6 +24,8 @@ Here is the database schema:
 Rules:
 - Write ONE MySQL SELECT query that answers the question.
 - Use only the table and column names shown in the schema.
+- Text columns list their possible values. Use those values exactly as written. If the question uses a different format (for example a year), map it to the closest listed value.
+- In the deliveries table, over_number starts at 0 (the first over is 0).
 - When ranking or counting, include the number (count, sum) as a column
   next to the name, so the answer is clear.
 - Return only the SQL. No explanation and no markdown.

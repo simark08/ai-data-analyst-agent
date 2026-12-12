@@ -78,6 +78,40 @@ EVAL_SET += [
     },
 ]
 
+EVAL_SET += [
+    {
+        "question": "Which bowler has taken the most wickets? Do not count run outs or retirements.",
+        "gold_sql": "SELECT bowler, COUNT(*) AS wickets FROM deliveries WHERE is_wicket = 1 AND dismissal_kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field') GROUP BY bowler ORDER BY wickets DESC LIMIT 1",
+    },
+    {
+        "question": "What is the highest individual score by a batter in a single match?",
+        "gold_sql": "SELECT batter, SUM(batsman_runs) AS runs FROM deliveries GROUP BY match_id, batter ORDER BY runs DESC LIMIT 1",
+    },
+    {
+        "question": "How many matches were played in the 2020 season?",
+        "gold_sql": "SELECT COUNT(*) AS matches_played FROM matches WHERE season LIKE '2020%'",
+    },
+    {
+        "question": "Which batter has the highest strike rate among those who faced at least 1000 balls? Exclude wides from balls faced.",
+        "gold_sql": "SELECT batter, ROUND(100 * SUM(batsman_runs) / COUNT(*), 2) AS strike_rate FROM deliveries WHERE extras_type IS NULL OR extras_type <> 'wides' GROUP BY batter HAVING COUNT(*) >= 1000 ORDER BY strike_rate DESC LIMIT 1",
+    },
+    {
+        "question": "How many matches has Mumbai Indians won by more than 50 runs?",
+        "gold_sql": "SELECT COUNT(*) AS wins FROM matches WHERE winner = 'Mumbai Indians' AND result = 'runs' AND result_margin > 50",
+    },
+]
+
+EVAL_SET += [
+    {
+        "question": "How many matches were played in the 2010 season?",
+        "gold_sql": "SELECT COUNT(*) AS matches_played FROM matches WHERE season = '2009/10'",
+    },
+    {
+        "question": "How many matches were played in the 2008 season?",
+        "gold_sql": "SELECT COUNT(*) AS matches_played FROM matches WHERE season = '2007/08'",
+    },
+]
+
 if __name__ == "__main__":
     for item in EVAL_SET:
         print("\nQ:", item["question"])

@@ -38,6 +38,35 @@ def get_schema():
     conn.close()
     return "\n".join(lines)
 
+def get_schema_with_values(max_values=25):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SHOW TABLES")
+    tables = [row[0] for row in cursor.fetchall()]
+
+    lines = []
+    for table in tables:
+        cursor.execute(f"DESCRIBE {table}")
+        columns = cursor.fetchall()
+        lines.append(f"Table {table}:")
+        for col in columns:
+            col_name, col_type = col[0], col[1]
+            if isinstance(col_type, bytes):
+                col_type = col_type.decode()
+            note = ""
+            if "text" in col_type.lower():
+                cursor.execute(
+                    f"SELECT DISTINCT `{col_name}` FROM {table} "
+                    f"WHERE `{col_name}` IS NOT NULL LIMIT {max_values + 1}"
+                )
+                values = [str(r[0]) for r in cursor.fetchall()]
+                if 0 < len(values) <= max_values:
+                    note = " - possible values: " + ", ".join(f"'{v}'" for v in values)
+            lines.append(f"  {col_name} ({col_type}){note}")
+
+    cursor.close()
+    conn.close()
+    return "\n".join(lines)
 
 def is_safe_select(sql):
     cleaned = sql.strip().rstrip(";").strip()
