@@ -4,7 +4,16 @@ import pandas as pd
 
 from agent import ask
 from db import run_query
-from eval_set import EVAL_SET
+import sys
+
+if len(sys.argv) > 1 and sys.argv[1] == "holdout":
+    from eval_holdout import EVAL_SET
+
+    OUT_FILE = "eval_results_holdout.csv"
+else:
+    from eval_set import EVAL_SET
+
+    OUT_FILE = "eval_results.csv"
 
 
 def norm(value):
@@ -48,6 +57,6 @@ for item in EVAL_SET:
     time.sleep(5)
 
 report = pd.DataFrame(rows)
-report.to_csv("eval_results.csv", index=False)
+report.to_csv(OUT_FILE, index=False)
 score = int(report["passed"].sum())
 print(f"\nAccuracy: {score}/{len(report)} = {score / len(report) * 100:.0f}%")

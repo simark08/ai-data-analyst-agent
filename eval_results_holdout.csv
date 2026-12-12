@@ -1,0 +1,29 @@
+question,passed,agent_sql,gold_sql
+Which city has hosted the most matches?,True,"SELECT city, COUNT(id) AS match_count
+FROM matches
+WHERE city IS NOT NULL
+GROUP BY city
+ORDER BY match_count DESC
+LIMIT 1;","SELECT city, COUNT(*) AS matches_hosted FROM matches WHERE city IS NOT NULL AND city <> '' GROUP BY city ORDER BY matches_hosted DESC LIMIT 1"
+How many matches ended in a super over?,True,SELECT count(id) FROM matches WHERE super_over = 'Y',SELECT COUNT(*) AS super_over_matches FROM matches WHERE super_over = 'Y'
+How many matches were decided using the D/L method?,True,SELECT COUNT(*) AS match_count FROM matches WHERE method = 'D/L';,SELECT COUNT(*) AS dl_matches FROM matches WHERE method = 'D/L'
+What is the average first-innings total across all matches?,True,"SELECT AVG(first_innings_total) 
+FROM (
+    SELECT match_id, SUM(total_runs) AS first_innings_total 
+    FROM deliveries 
+    WHERE inning = 1 
+    GROUP BY match_id
+) AS match_totals;","SELECT ROUND(AVG(score), 2) AS avg_first_innings FROM (SELECT match_id, SUM(total_runs) AS score FROM deliveries WHERE inning = 1 GROUP BY match_id) t"
+Which bowler has taken the most wickets in the powerplay (first 6 overs)? Do not count run outs or retirements.,True,"SELECT bowler, COUNT(*) AS wickets
+FROM deliveries
+WHERE over_number < 6
+  AND is_wicket = 1
+  AND dismissal_kind NOT IN ('run out', 'retired hurt', 'obstructing the field', 'retired out')
+GROUP BY bowler
+ORDER BY wickets DESC
+LIMIT 1;","SELECT bowler, COUNT(*) AS wickets FROM deliveries WHERE is_wicket = 1 AND over_number BETWEEN 0 AND 5 AND dismissal_kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field') GROUP BY bowler ORDER BY wickets DESC LIMIT 1"
+How many runs did Rohit Sharma score in the 2019 season?,False,"SELECT SUM(d.batsman_runs) AS runs_scored
+FROM deliveries d
+JOIN matches m ON d.match_id = m.id
+WHERE d.batter = 'Rohit Sharma'
+  AND m.season = '2019';",SELECT SUM(d.batsman_runs) AS runs FROM deliveries d JOIN matches m ON d.match_id = m.id WHERE d.batter = 'RG Sharma' AND m.season = '2019'
