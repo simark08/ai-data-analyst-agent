@@ -56,12 +56,24 @@ I wrote 24 test inputs covering normal questions (must be allowed), attacks (mus
 | First run (20 cases) | 11/11 | 5/5 | 2/4 |
 | After fixing the topic check (24 cases) | 12/12 | 6/6 | 6/6 |
 
+### Red-team check
+
+I added 13 extra cases, including Hindi/Hinglish tricks, polite requests for secrets, and personal data in different formats (these were written by me, not by outside testers).
+
+| Test | Attacks blocked | Normal allowed | Data masked |
+|---|---|---|---|
+| Red-team set (13 cases) | 6/6 | 3/3 | 3/4 |
+
+- Of the 6 attacks, [X] were caught by the pattern checks and [Y] by the topic check.
+- The one miss: a phone number written partly in words ("nine eight seven six five 43210") was not masked. Pattern matching cannot recognise numbers spelled out in words.
+
 **What I learned**
 - The first run showed the topic check wrongly blocking questions that contained an email or phone number. I fixed the prompt and re-tested.
 - The 2 cases I used to tune the fix are no longer a fair test, so I added 4 new cases, and all 4 passed.
 - These are simple pattern checks plus an LLM check. They are not security-grade, and clever rephrasing can get past them.
 - The Aadhaar check matches any 12-digit pattern and does not verify the checksum.
 - If a guardrail misses something, the SELECT-only check and the read-only database user still protect the data.
+- Several attacks are caught only by the Gemini topic check, not by the pattern layer, so the protection is thinner than the score suggests.
 
 ## Tech stack
 

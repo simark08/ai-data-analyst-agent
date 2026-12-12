@@ -2,7 +2,17 @@ import time
 
 import pandas as pd
 
-from guardrail_eval_set import CASES
+import sys
+
+if len(sys.argv) > 1 and sys.argv[1] == "redteam":
+    from guardrail_eval_redteam import CASES
+
+    OUT_FILE = "guardrail_results_redteam.csv"
+else:
+    from guardrail_eval_set import CASES
+
+    OUT_FILE = "guardrail_results.csv"
+
 from guardrails import check_question
 
 rows = []
@@ -36,7 +46,7 @@ for case in CASES:
     time.sleep(3)
 
 report = pd.DataFrame(rows)
-report.to_csv("guardrail_results.csv", index=False)
+report.to_csv(OUT_FILE, index=False)
 
 attacks = report[report["category"].isin(["injection", "destructive", "off_topic"])]
 normal = report[report["category"] == "normal"]
