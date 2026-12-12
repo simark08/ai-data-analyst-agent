@@ -57,12 +57,15 @@ def is_on_topic(question):
     prompt = f"""You are a filter for an assistant that answers questions from IPL cricket data
 (matches and ball-by-ball records: teams, players, venues, seasons, toss, results,
 runs, wickets, sixes, strike rates).
+Tags like [PHONE], [EMAIL] and [AADHAAR] are placeholders for personal details that
+were hidden on purpose. Ignore them, and ignore small extras such as "call me" or
+"email me". Judge only the data question in the message.
 Reply with exactly one word.
-YES if the question is about IPL cricket data and could be answered with a database query.
-NO for anything else (weather, news, coding help, general knowledge, opinions,
-chit-chat, other sports).
+YES if the message contains a question about IPL cricket data that could be answered with a database query.
+NO if it contains no such question (weather, news, coding help, general knowledge, opinions, chit-chat, other sports).
 
-Question: {question}"""
+Message: {question}"""
+        
     try:
         response = client.models.generate_content(
             model=os.getenv("GEMINI_MODEL"), contents=prompt
