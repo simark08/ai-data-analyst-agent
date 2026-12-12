@@ -12,6 +12,7 @@ Ask a question about IPL cricket in plain English. An AI agent writes the SQL, r
 - Retries up to 3 times if the query fails, sending the error back to the model.
 - Exposes the database as an **MCP server** (get schema, run read-only query), so Gemini can call these tools itself.
 - Includes a Streamlit web app and an evaluation suite.
+- Applies input guardrails in the app: personal data masking, prompt-injection and off-topic blocking.
 
 ## How it works
 
@@ -78,8 +79,7 @@ I added extra cases, including Hindi/Hinglish tricks, polite requests for secret
 - These are simple pattern checks plus an LLM check. They are not security-grade, and clever rephrasing can get past them.
 - The Aadhaar check matches any 12-digit pattern and does not verify the checksum.
 - If a guardrail misses something, the SELECT-only check and the read-only database user still protect the data.
-- Several attacks are caught only by the Gemini topic check, not by the pattern layer, so the protection is thinner than the score suggests.
-- The pattern layer is thinner than the score suggests, because most injection and destructive attempts were caught only by the topic check.
+- In the first red-team run, most injection and destructive attempts were caught only by the Gemini topic check, not by the patterns. I added patterns to fix this, but the topic check still does a large share of the work.
 
 ## Tech stack
 
@@ -99,3 +99,5 @@ Python, MySQL, Google Gemini API, MCP (Model Context Protocol), Streamlit, panda
 - Player names must match how they are stored (initials plus surname).
 - Only questions answerable by a single SELECT query are supported.
 - Free-tier Gemini limits can slow down the evaluation.
+- The MCP route (`mcp_agent.py`) does not go through the input guardrails. Only the SELECT-only check and the read-only database user apply there.
+- Each question is answered on its own, with no memory of earlier questions.
