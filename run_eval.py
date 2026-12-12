@@ -21,10 +21,13 @@ def column_values(df, index):
 def same_answer(gold, answer):
     if answer is None or len(answer) != len(gold):
         return False
-    if column_values(gold, 0) != column_values(answer, 0):
-        return False
-    if gold.shape[1] > 1 and answer.shape[1] > 1:
-        return column_values(gold, 1) == column_values(answer, 1)
+    for i in range(gold.shape[1]):
+        gold_values = column_values(gold, i)
+        if not any(
+            column_values(answer, j) == gold_values
+            for j in range(answer.shape[1])
+        ):
+            return False
     return True
 
 

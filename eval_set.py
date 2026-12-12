@@ -43,6 +43,41 @@ EVAL_SET = [
     },
 ]
 
+EVAL_SET += [
+    {
+        "question": "What is Mumbai Indians' win percentage across all their matches?",
+        "gold_sql": "SELECT ROUND(100 * SUM(winner = 'Mumbai Indians') / COUNT(*), 2) AS win_pct FROM matches WHERE team1 = 'Mumbai Indians' OR team2 = 'Mumbai Indians'",
+    },
+    {
+        "question": "How many times has Chennai Super Kings won the toss and chosen to field?",
+        "gold_sql": "SELECT COUNT(*) AS times FROM matches WHERE toss_winner = 'Chennai Super Kings' AND toss_decision = 'field'",
+    },
+    {
+        "question": "Which batter has scored the most runs against Chennai Super Kings?",
+        "gold_sql": "SELECT batter, SUM(batsman_runs) AS runs FROM deliveries WHERE bowling_team = 'Chennai Super Kings' GROUP BY batter ORDER BY runs DESC LIMIT 1",
+    },
+    {
+        "question": "What is V Kohli's career strike rate? Exclude wides from balls faced.",
+        "gold_sql": "SELECT ROUND(100 * SUM(batsman_runs) / COUNT(*), 2) AS strike_rate FROM deliveries WHERE batter = 'V Kohli' AND (extras_type IS NULL OR extras_type <> 'wides')",
+    },
+    {
+        "question": "Who has scored the most runs in the powerplay (the first 6 overs of an innings)?",
+        "gold_sql": "SELECT batter, SUM(batsman_runs) AS runs FROM deliveries WHERE over_number BETWEEN 0 AND 5 GROUP BY batter ORDER BY runs DESC LIMIT 1",
+    },
+    {
+        "question": "What is the highest team total in a single innings, and which team scored it?",
+        "gold_sql": "SELECT batting_team, score FROM (SELECT match_id, inning, batting_team, SUM(total_runs) AS score FROM deliveries GROUP BY match_id, inning, batting_team) t ORDER BY score DESC LIMIT 1",
+    },
+    {
+        "question": "Which bowler has bowled the most dot balls?",
+        "gold_sql": "SELECT bowler, COUNT(*) AS dots FROM deliveries WHERE total_runs = 0 GROUP BY bowler ORDER BY dots DESC LIMIT 1",
+    },
+    {
+        "question": "How many times has MS Dhoni won the player of the match award?",
+        "gold_sql": "SELECT COUNT(*) AS awards FROM matches WHERE player_of_match = 'MS Dhoni'",
+    },
+]
+
 if __name__ == "__main__":
     for item in EVAL_SET:
         print("\nQ:", item["question"])

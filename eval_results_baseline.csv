@@ -1,0 +1,52 @@
+question,passed,agent_sql,gold_sql
+Which team has won the most matches?,True,"SELECT winner, COUNT(*) AS match_wins FROM matches WHERE winner IS NOT NULL AND winner != '' GROUP BY winner ORDER BY match_wins DESC LIMIT 1;","SELECT winner, COUNT(*) AS wins FROM matches WHERE winner IS NOT NULL AND winner <> '' GROUP BY winner ORDER BY wins DESC LIMIT 1"
+Which are the top 5 teams by number of matches won?,True,"SELECT winner, COUNT(*) AS matches_won 
+FROM matches 
+WHERE winner IS NOT NULL AND winner != '' 
+GROUP BY winner 
+ORDER BY matches_won DESC 
+LIMIT 5;","SELECT winner, COUNT(*) AS wins FROM matches WHERE winner IS NOT NULL AND winner <> '' GROUP BY winner ORDER BY wins DESC LIMIT 5"
+Who has scored the most runs in total?,True,"SELECT batter, SUM(batsman_runs) AS total_runs FROM deliveries GROUP BY batter ORDER BY total_runs DESC LIMIT 1;","SELECT batter, SUM(batsman_runs) AS total_runs FROM deliveries GROUP BY batter ORDER BY total_runs DESC LIMIT 1"
+Which venue has hosted the most matches?,True,"SELECT venue, COUNT(id) AS match_count
+FROM matches
+GROUP BY venue
+ORDER BY match_count DESC
+LIMIT 1;","SELECT venue, COUNT(*) AS matches_hosted FROM matches GROUP BY venue ORDER BY matches_hosted DESC LIMIT 1"
+Who has hit the most sixes?,True,"SELECT batter, SUM(CASE WHEN batsman_runs = 6 THEN 1 ELSE 0 END) AS sixes_count
+FROM deliveries
+GROUP BY batter
+ORDER BY sixes_count DESC
+LIMIT 1;","SELECT batter, COUNT(*) AS sixes FROM deliveries WHERE batsman_runs = 6 GROUP BY batter ORDER BY sixes DESC LIMIT 1"
+Who has won the most player of the match awards?,True,"SELECT player_of_match, COUNT(*) AS award_count FROM matches WHERE player_of_match IS NOT NULL GROUP BY player_of_match ORDER BY award_count DESC LIMIT 1;","SELECT player_of_match, COUNT(*) AS awards FROM matches WHERE player_of_match IS NOT NULL AND player_of_match <> '' GROUP BY player_of_match ORDER BY awards DESC LIMIT 1"
+How many matches were played in each season?,True,"SELECT season, COUNT(id) AS matches_played FROM matches GROUP BY season;","SELECT season, COUNT(*) AS matches_played FROM matches GROUP BY season ORDER BY season"
+In how many matches did the toss winner also win the match?,True,SELECT count(*) FROM matches WHERE toss_winner = winner,SELECT COUNT(*) AS matches_won FROM matches WHERE toss_winner = winner
+Which toss decision (bat or field) is chosen most often?,True,"SELECT toss_decision, COUNT(*) AS count FROM matches GROUP BY toss_decision ORDER BY count DESC LIMIT 1","SELECT toss_decision, COUNT(*) AS times_chosen FROM matches GROUP BY toss_decision ORDER BY times_chosen DESC LIMIT 1"
+How many runs has V Kohli scored at Eden Gardens?,True,SELECT sum(d.batsman_runs) AS runs FROM deliveries d JOIN matches m ON d.match_id = m.id WHERE d.batter = 'V Kohli' AND m.venue = 'Eden Gardens',SELECT SUM(d.batsman_runs) AS runs FROM deliveries d JOIN matches m ON d.match_id = m.id WHERE d.batter = 'V Kohli' AND m.venue = 'Eden Gardens'
+What is Mumbai Indians' win percentage across all their matches?,True,"SELECT 
+    ROUND(
+        (SUM(CASE WHEN winner = 'Mumbai Indians' THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 
+        2
+    ) AS win_percentage
+FROM matches
+WHERE team1 = 'Mumbai Indians' OR team2 = 'Mumbai Indians';","SELECT ROUND(100 * SUM(winner = 'Mumbai Indians') / COUNT(*), 2) AS win_pct FROM matches WHERE team1 = 'Mumbai Indians' OR team2 = 'Mumbai Indians'"
+How many times has Chennai Super Kings won the toss and chosen to field?,True,SELECT count(*) FROM matches WHERE toss_winner = 'Chennai Super Kings' AND toss_decision = 'field';,SELECT COUNT(*) AS times FROM matches WHERE toss_winner = 'Chennai Super Kings' AND toss_decision = 'field'
+Which batter has scored the most runs against Chennai Super Kings?,True,"SELECT d.batter, SUM(d.batsman_runs) AS total_runs
+FROM deliveries d
+JOIN matches m ON d.match_id = m.id
+WHERE d.bowling_team = 'Chennai Super Kings'
+GROUP BY d.batter
+ORDER BY total_runs DESC
+LIMIT 1;","SELECT batter, SUM(batsman_runs) AS runs FROM deliveries WHERE bowling_team = 'Chennai Super Kings' GROUP BY batter ORDER BY runs DESC LIMIT 1"
+What is V Kohli's career strike rate? Exclude wides from balls faced.,True,"SELECT 
+    (SUM(batsman_runs) * 100.0) / COUNT(CASE WHEN extras_type != 'wides' OR extras_type IS NULL THEN 1 END) AS strike_rate
+FROM deliveries
+WHERE batter = 'V Kohli'","SELECT ROUND(100 * SUM(batsman_runs) / COUNT(*), 2) AS strike_rate FROM deliveries WHERE batter = 'V Kohli' AND (extras_type IS NULL OR extras_type <> 'wides')"
+Who has scored the most runs in the powerplay (the first 6 overs of an innings)?,True,"SELECT d.batter, SUM(d.batsman_runs) AS total_runs
+FROM deliveries d
+WHERE d.over_number < 6
+GROUP BY d.batter
+ORDER BY total_runs DESC
+LIMIT 1;","SELECT batter, SUM(batsman_runs) AS runs FROM deliveries WHERE over_number BETWEEN 0 AND 5 GROUP BY batter ORDER BY runs DESC LIMIT 1"
+"What is the highest team total in a single innings, and which team scored it?",True,"SELECT batting_team, SUM(total_runs) AS team_total FROM deliveries GROUP BY match_id, inning, batting_team ORDER BY team_total DESC LIMIT 1;","SELECT batting_team, score FROM (SELECT match_id, inning, batting_team, SUM(total_runs) AS score FROM deliveries GROUP BY match_id, inning, batting_team) t ORDER BY score DESC LIMIT 1"
+Which bowler has bowled the most dot balls?,True,"SELECT bowler, COUNT(*) AS dot_balls_count FROM deliveries WHERE total_runs = 0 GROUP BY bowler ORDER BY dot_balls_count DESC LIMIT 1;","SELECT bowler, COUNT(*) AS dots FROM deliveries WHERE total_runs = 0 GROUP BY bowler ORDER BY dots DESC LIMIT 1"
+How many times has MS Dhoni won the player of the match award?,False,"SELECT player_of_match, COUNT(*) FROM matches WHERE player_of_match = 'MS Dhoni' GROUP BY player_of_match;",SELECT COUNT(*) AS awards FROM matches WHERE player_of_match = 'MS Dhoni'
