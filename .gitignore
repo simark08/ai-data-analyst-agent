@@ -3,3 +3,4 @@ venv/
 data/
 __pycache__/
 gold_output.txt
+chart_*.png
