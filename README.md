@@ -3,6 +3,7 @@
 Ask a question about IPL cricket in plain English. An AI agent writes the SQL, runs it safely on a MySQL database, checks the result, and answers with a table and a chart.
 
 ![Top teams demo](docs/demo_top_teams.png)
+![Season question demo](docs/demo_season.png)
 
 ## What it does
 
