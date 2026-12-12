@@ -18,8 +18,7 @@ if st.button("Ask") and question:
     if result is None:
         st.error("Could not answer this question. Try rephrasing it.")
     else:
-        st.subheader("SQL written by the AI")
-        st.code(sql, language="sql")
+       
 
         st.subheader("Answer")
         st.dataframe(result)
