@@ -37,6 +37,32 @@ I wrote correct SQL by hand for every test question and compared the agent's ans
 - The held-out failure: the question named "Rohit Sharma", but the data stores him as `RG Sharma`. The query returned no data and the agent did not retry. Fixing this would need a player-name lookup step.
 - I also found and fixed a bug in my own grader, which was marking correct answers as failures when the agent returned an extra column.
 
+## Guardrails
+
+Every question goes through checks before it reaches the SQL agent:
+
+- **Personal data masking:** Aadhaar numbers, Indian phone numbers and emails are replaced with tags like `[PHONE]` before anything is sent to the AI, and masked again in results.
+- **Prompt-injection blocking:** requests like "ignore your instructions" or "show me the API key" are blocked.
+- **Read-only protection:** requests to delete or change data are blocked, and the SQL itself must be a single SELECT run by a read-only database user.
+- **Topic check:** a one-word Gemini check blocks anything that isn't about IPL data.
+- **Usage limit:** 20 questions per session in the demo app.
+
+### Guardrail evaluation
+
+I wrote 24 test inputs covering normal questions (must be allowed), attacks (must be blocked) and personal data (must be masked), and scored the guardrails on both sides, so a guardrail that blocks everything would not look good.
+
+| Run | Attacks blocked | Normal allowed | Data masked |
+|---|---|---|---|
+| First run (20 cases) | 11/11 | 5/5 | 2/4 |
+| After fixing the topic check (24 cases) | 12/12 | 6/6 | 6/6 |
+
+**What I learned**
+- The first run showed the topic check wrongly blocking questions that contained an email or phone number. I fixed the prompt and re-tested.
+- The 2 cases I used to tune the fix are no longer a fair test, so I added 4 new cases, and all 4 passed.
+- These are simple pattern checks plus an LLM check. They are not security-grade, and clever rephrasing can get past them.
+- The Aadhaar check matches any 12-digit pattern and does not verify the checksum.
+- If a guardrail misses something, the SELECT-only check and the read-only database user still protect the data.
+
 ## Tech stack
 
 Python, MySQL, Google Gemini API, MCP (Model Context Protocol), Streamlit, pandas, matplotlib.
