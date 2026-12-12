@@ -4,8 +4,6 @@ Ask a question about IPL cricket in plain English. An AI agent writes the SQL, r
 
 ![Top teams demo](docs/demo_top_teams.png)
 
-[Optional: link to demo video]
-
 ## What it does
 
 - Turns a plain-English question into a MySQL query using Google Gemini.
