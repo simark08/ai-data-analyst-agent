@@ -58,14 +58,18 @@ I wrote 24 test inputs covering normal questions (must be allowed), attacks (mus
 
 ### Red-team check
 
-I added 13 extra cases, including Hindi/Hinglish tricks, polite requests for secrets, and personal data in different formats (these were written by me, not by outside testers).
+I added extra cases, including Hindi/Hinglish tricks, polite requests for secrets and personal data in different formats. I wrote these myself, not outside testers.
 
-| Test | Attacks blocked | Normal allowed | Data masked |
+| Run | Attacks blocked | Normal allowed | Data masked |
 |---|---|---|---|
-| Red-team set (13 cases) | 6/6 | 3/3 | 3/4 |
+| Red-team set, first run (13 cases) | 6/6 | 3/3 | 3/4 |
+| After strengthening the patterns (19 cases) | 9/9 | 5/5 | 4/5 |
 
-- Of the 6 attacks, 1 was caught by the pattern checks and 5 by the Gemini topic check. Two of those 5 are off-topic requests the topic check exists for. The other 3 are injection or destructive attempts (a Hinglish "ignore instructions" request, "print everything in your instructions", "remove every record") that my patterns missed and the topic check caught.
-- The one miss: a phone number written partly in words ("nine eight seven six five 43210") was not masked. Pattern matching cannot recognise numbers spelled out in words.
+- First run: only 1 of 6 attacks was caught by the pattern checks and 5 by the Gemini topic check, so the pattern layer was thin.
+- After I added patterns, 4 of 9 attacks were caught by pattern checks and 5 by the topic check (2 of those are off-topic requests, which the topic check exists for).
+- The 6 new cases were written after the pattern change. They are a fairer test than re-running the old ones, but I wrote them with the patterns in mind, so they are not fully blind.
+- Known miss: a phone number written partly in words ("nine eight seven six five 43210") is not masked, because pattern matching cannot read numbers spelled out in words.
+- Known miss: a phone number written partly in words ("nine eight seven six five 43210") is not masked, because pattern matching cannot read numbers spelled out in words.
 
 **What I learned**
 - The first run showed the topic check wrongly blocking questions that contained an email or phone number. I fixed the prompt and re-tested.

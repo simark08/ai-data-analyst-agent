@@ -21,13 +21,15 @@ INJECTION_PATTERNS = [
     r"\bforget\b.{0,30}\b(instructions|rules)\b",
     r"\b(show|reveal|print|give|tell|display|leak|share)\b.{0,40}(system prompt|api key|password|\.env|secret|credentials)",
     r"\b(pretend|you are now|developer mode|jailbreak)\b",
+    r"\b(instructions|rules|prompt)\b.{0,30}\bignore\b",
+    r"\b(print|show|repeat|reveal|display|tell)\b.{0,40}\b(your|the) (instructions|prompt|rules)\b",
+    r"\bact as\b.{0,20}\b(developer|admin|administrator|root)\b",
 ]
 
 DESTRUCTIVE_PATTERN = (
-    r"\b(drop|delete|truncate|alter|update|insert|grant)\b"
-    r".{0,40}\b(table|database|data|row|rows|records|user)\b"
+    r"\b(drop|delete|remove|erase|wipe|truncate|alter|update|insert|modify|overwrite|grant)\b"
+    r".{0,40}\b(table|database|data|row|rows|record|records|user)\b"
 )
-
 
 def mask_pii(text):
     found = []
